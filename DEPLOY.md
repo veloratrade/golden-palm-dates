@@ -10,8 +10,8 @@ site/
   css/site.css          all styles
   js/config.js          <- the ONE file to edit before going live (form + contact)
   js/app.js             language, header, menu, quote form
-  js/film.js            scroll film (loads media/frames/f01..f80.webp progressively)
-  js/hero3d.js          3D medallion (loads vendor/three.module.min.js after the page)
+  js/film.js            scroll film (phones: media/frames/f01..f80.webp 9:16; landscape >= 760 px: media/frames-wide/w01..w80.webp 16:9; progressive)
+  js/hero3d.js          3D orbiting dates (loads vendor/three.module.min.js after the page)
   media/                photos (WebP, responsive sizes) and the 80 film frames
   fonts/                Vazirmatn variable font (SIL OFL, licence included)
   vendor/               three.js r160 (MIT, licence included)

@@ -569,18 +569,6 @@ html[lang="fa"] .x-eyebrow { letter-spacing: 0.04em; }
   position: absolute; left: var(--orb-x); top: var(--orb-y); width: var(--orb); aspect-ratio: 1;
   translate: -50% -50%; perspective: 900px; pointer-events: none;
 }
-.x-orb__coin { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--ease-out); }
-.x-orb__coin > * { position: absolute; inset: 0; border-radius: 50%; }
-.x-orb__halo { inset: -22%; background: radial-gradient(closest-side, rgb(184 145 63 / 0.35), rgb(184 145 63 / 0.08) 60%, transparent); transform: translateZ(-60px); }
-.x-orb__disc {
-  background: radial-gradient(circle at 32% 28%, #fff4d2, #e3c27a 22%, #b8913f 52%, #8a6a28 78%, #c9a14a 100%);
-  box-shadow: inset 0 0 0 6px rgb(255 240 200 / 0.55), inset 0 -18px 40px rgb(90 60 20 / 0.45), 0 30px 60px -20px rgb(20 48 36 / 0.45);
-  transform: translateZ(0);
-}
-.x-orb__logo { inset: 14%; width: 72%; height: 72%; object-fit: contain; border-radius: 0; transform: translateZ(40px); filter: drop-shadow(0 6px 10px rgb(70 45 15 / 0.45)) saturate(1.1); }
-.x-orb__ring { inset: 4%; border: 1px solid rgb(255 244 210 / 0.8); transform: translateZ(20px); }
-.x-orb { transition: opacity 1s ease; }
-.x-hero.is-3d .x-orb { opacity: 0; }
 .x-hero__copy { position: relative; display: grid; gap: 18px; justify-items: start; max-width: 620px; padding: clamp(28px, 5vw, 72px); }
 .x-word { display: grid; gap: 6px; margin: 0; color: var(--x-palm); }
 .x-word__fa { font-weight: 900; font-size: clamp(52px, 9vw, 116px); line-height: 1.05; }
@@ -638,22 +626,34 @@ html[lang="fa"] .x-eyebrow { letter-spacing: 0.04em; }
 .x-film__line { display: block; }
 .x-js .x-film__line { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
 .x-js .x-film__line.is-on { opacity: 1; transform: none; }
-@media (min-width: 900px) {
+/* Landscape screens (same rule as the hero film and js/film.js): a 16:9 screen with the 16:9 frame set.
+   Caption beside it from 1200 px, below it on narrower landscape screens. Phones keep the full-bleed 9:16 film. */
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   .x-film__frame {
-    --hw: calc(min(88svh, 960px) * 9 / 32);
-    --cw: min(340px, calc(50% - var(--hw) - 2 * var(--gutter)));
-    display: grid; place-items: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 3vh, 28px);
+    padding: clamp(16px, 4vh, 40px) var(--gutter);
     background: radial-gradient(ellipse 60% 70% at 50% 45%, var(--x-ivory), var(--x-sand));
   }
   .x-film__frame::after { display: none; }
   .x-film__screen {
-    position: relative; inset: auto; height: min(88svh, 960px); aspect-ratio: 9 / 16;
+    position: relative; inset: auto; flex: none; aspect-ratio: 16 / 9;
+    width: min(1100px, 100%, calc((100svh - 260px) * 16 / 9));
     border-radius: var(--r-xl); border: 1px solid var(--x-hair); box-shadow: var(--x-shadow); background: var(--x-sand);
   }
-  .x-film__cap {
-    inset-inline: auto; inset-inline-start: calc(50% - var(--hw) - 40px - var(--cw)); bottom: auto; top: 50%;
-    width: var(--cw); margin: 0; transform: translateY(-50%); text-align: start; justify-items: start;
-  }
+  .x-film__cap { position: relative; inset: auto; bottom: auto; margin: 0; width: min(560px, 100%); }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 1/1) {
+  .x-film__frame { flex-direction: row; gap: 40px; }
+  .x-film__screen { width: min(1040px, calc(100vw - 2 * var(--gutter) - 360px), calc(84svh * 16 / 9)); }
+  .x-film__cap { width: 320px; flex: none; text-align: start; justify-items: start; }
+}
+
+/* Short landscape screens (phones turned sideways): caption beside the screen so the film stays big. */
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) and (max-height: 620px) {
+  .x-film__frame { flex-direction: row; gap: 20px; padding-block: 72px 12px; }   /* 72px clears the sticky header */
+  .x-film__screen { width: min(calc((100svh - 84px) * 16 / 9), calc(100vw - 2 * var(--gutter) - 260px)); }
+  .x-film__cap { width: 240px; flex: none; padding: 14px 16px; text-align: start; justify-items: start; }
+  .x-film__cap h2 { font-size: 20px; }
 }
 
 /* Collection showcase */
@@ -733,7 +733,7 @@ html[lang="fa"] .x-eyebrow { letter-spacing: 0.04em; }
 .foot .badge { background: #f6efe3; color: #143024; }
 
 @media (prefers-reduced-motion: reduce) {
-  .x-js .x-hero [data-seq], .x-js .x-hero__stage, .x-hero__bg, .x-tilt, .x-orb__coin { transition: none !important; opacity: 1 !important; transform: none !important; }
+  .x-js .x-hero [data-seq], .x-js .x-hero__stage, .x-hero__bg, .x-tilt { transition: none !important; opacity: 1 !important; transform: none !important; }
   .is-lit, .x-hero.is-in .x-sheen { animation: none; }
   .x-film__frame img { transform: scale(1.06); }
 }
@@ -1072,8 +1072,9 @@ html[lang="en"] .x-seal__top { font-size: 12px; max-width: 76px; }
 }
 .x-cue { font-size: 13px; font-weight: 700; color: var(--x-palm-deep); text-shadow: 0 0 8px rgb(246 239 227 / 0.95); }
 /* The orbiting dates fade out before they reach the copy column, so they never sit behind text. */
-.x-hero__stage canvas { -webkit-mask-image: linear-gradient(270deg, #000 0 50%, transparent 60%); mask-image: linear-gradient(270deg, #000 0 50%, transparent 60%); }
-[dir="rtl"] .x-hero__stage canvas { -webkit-mask-image: linear-gradient(90deg, #000 0 50%, transparent 60%); mask-image: linear-gradient(90deg, #000 0 50%, transparent 60%); }
+/* The orbiting dates fade out well before the copy column (the subtext ends at ~52% of the hero width). */
+.x-hero__stage canvas { -webkit-mask-image: linear-gradient(270deg, #000 0 40%, transparent 48%); mask-image: linear-gradient(270deg, #000 0 40%, transparent 48%); }
+[dir="rtl"] .x-hero__stage canvas { -webkit-mask-image: linear-gradient(90deg, #000 0 40%, transparent 48%); mask-image: linear-gradient(90deg, #000 0 40%, transparent 48%); }
 @media (max-width: 759px) {
   .x-hero__stage canvas, [dir="rtl"] .x-hero__stage canvas { -webkit-mask-image: linear-gradient(180deg, #000 0 40%, transparent 54%); mask-image: linear-gradient(180deg, #000 0 40%, transparent 54%); }
 }
@@ -1115,7 +1116,7 @@ html[lang="en"] .x-seal__top { font-size: 12px; max-width: 76px; }
     radial-gradient(calc(var(--orb) * 1.1) calc(var(--orb) * 1.1) at var(--orb-x) var(--orb-y), color-mix(in srgb, var(--x-ivory) 40%, transparent), transparent 70%),
     linear-gradient(270deg, color-mix(in srgb, var(--x-ivory) 90%, transparent) 0%, color-mix(in srgb, var(--x-ivory) 80%, transparent) 40%, color-mix(in srgb, var(--x-ivory) 34%, transparent) 60%, transparent 82%); }
 }
-@media (prefers-reduced-motion: reduce) { .x-hero__vid { display: none; } }
+/* The film plays for everyone, reduced motion included (owner's decision, Dec 2026). */
 
 /* ==========================================================================
    Scroll reveals (js/motion.js). Only elements below the fold at load get

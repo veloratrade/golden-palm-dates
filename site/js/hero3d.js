@@ -1,5 +1,6 @@
-/* Hero: one load sequence, the three.js gold medallion with orbiting dates, pointer and
-   gyroscope tilt, and a CSS 3D fallback. three.js r160 is self-hosted in ../vendor/. */
+/* Hero: one load sequence, then glossy three.js dates orbiting (no medallion: removed Dec 2026 at the
+   owner's request) with pointer and gyroscope tilt. #x-orb is only an empty box that says where the
+   orbit sits (layout and RTL decide it). three.js r160 is self-hosted in ../vendor/. */
 var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript && document.currentScript.src) || location.href).href;
 (function () {
   var root = document.documentElement;
@@ -7,10 +8,8 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
   var hero = document.getElementById("hero");
   var stage = document.getElementById("x-stage");
   var orb = document.getElementById("x-orb");
-  var coin = document.getElementById("x-coin");
-  var emblem = document.getElementById("x-emblem");
 
-  /* One load sequence: background, emblem, then copy line by line, then the gold sweep. */
+  /* One load sequence: background, then copy line by line, then the gold sweep. */
   var started = false;
   function go() {
     if (started) return;
@@ -21,7 +20,7 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
   if (!bg || bg.complete) go(); else { bg.addEventListener("load", go); bg.addEventListener("error", go); }
   setTimeout(go, 1200);
 
-  /* Pointer and gyroscope input, shared by the 3D scene and the CSS fallback */
+  /* Pointer and gyroscope input for the 3D scene */
   var input = { x: 0, y: 0 };
   window.GPD_HERO = { input: input, use3D: false, orientEvents: 0 };
   hero.addEventListener("pointermove", function (e) {
@@ -65,37 +64,23 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
     onVisibility.forEach(function (f) { f(); });
   });
 
-  /* CSS 3D fallback: the emblem tilts on layered parallax */
-  var cssRaf = 0, cur = { x: 0, y: 0 }, use3D = false;
-  function cssLoop() {
-    cssRaf = 0;
-    if (use3D || reduce || !heroVisible) return;
-    cur.x += (input.x - cur.x) * 0.08;
-    cur.y += (input.y - cur.y) * 0.08;
-    coin.style.setProperty("--ry", (cur.x * 18).toFixed(2) + "deg");
-    coin.style.setProperty("--rx", (-cur.y * 14).toFixed(2) + "deg");
-    cssRaf = requestAnimationFrame(cssLoop);
-  }
-  function kickCss() { if (!cssRaf && !use3D && !reduce && heroVisible) cssRaf = requestAnimationFrame(cssLoop); }
-  onVisibility.push(kickCss);
-  kickCss();
+  var use3D = false;
 
-  /* The real-time three.js medallion */
+  /* The real-time three.js dates */
   function hasWebGL() {
     try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
     catch (e) { return false; }
   }
   if (reduce || !hasWebGL()) { setTimeout(function () { document.dispatchEvent(new Event("gpd:3d")); }, 0); return; }
-  var ready = emblem.complete ? Promise.resolve() : new Promise(function (res) { emblem.addEventListener("load", res); emblem.addEventListener("error", res); });
   /* three.js (~165 KB compressed) is fetched only after the page has loaded, so it never
-     competes with the first view; the CSS medallion shows until the 3D scene is ready. */
+     competes with the first view or the hero film. */
   var afterLoad = new Promise(function (res) { if (document.readyState === "complete") res(); else window.addEventListener("load", res); });
   afterLoad.then(function () {
     var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 12000); });
     return Promise.race([import(THREE_URL), timeout]);
   })
-    .then(function (THREE) { return ready.then(function () { start3D(THREE); }); })
-    .catch(function () { /* the CSS emblem stays */ })
+    .then(function (THREE) { start3D(THREE); })
+    .catch(function () { /* no 3D dates: the film and copy are unaffected */ })
     .then(function () { document.dispatchEvent(new Event("gpd:3d")); });
 
   function glowTexture(THREE, inner, outer) {
@@ -152,33 +137,6 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
     var rig = new THREE.Group(); scene.add(rig);
     var tilt = new THREE.Group(); rig.add(tilt);
 
-    /* The gold medallion */
-    var medal = new THREE.Group(); tilt.add(medal);
-    var gold = new THREE.MeshStandardMaterial({ color: "#d4ab55", metalness: 1, roughness: 0.26 });
-    var satin = new THREE.MeshStandardMaterial({ color: "#b48d3f", metalness: 1, roughness: 0.5 });
-    var disc = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.18, 96, 1), [gold, satin, satin]);
-    disc.rotation.x = Math.PI / 2; medal.add(disc);
-    [0.09, -0.09].forEach(function (z) {
-      var rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 20, 120), gold); rim.position.z = z; medal.add(rim);
-      var line = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.012, 8, 120), gold); line.position.z = z; medal.add(line);
-    });
-    /* three r160 sizes an <img> texture by its rendered CSS width, which breaks the upload
-       (GL_INVALID_VALUE, blank face); hand it a canvas at the image's natural size instead. */
-    var ec = document.createElement("canvas");
-    ec.width = emblem.naturalWidth || 512; ec.height = emblem.naturalHeight || 512;
-    ec.getContext("2d").drawImage(emblem, 0, 0, ec.width, ec.height);
-    var tex = new THREE.CanvasTexture(ec);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    tex.needsUpdate = true;
-    var logoMat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.05, metalness: 0.9, roughness: 0.2, emissive: "#6a4a12", emissiveIntensity: 0.18 });
-    var front = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), logoMat); front.position.z = 0.092; medal.add(front);
-    var back = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), logoMat); back.position.z = -0.092; back.rotation.y = Math.PI; medal.add(back);
-
-    /* A warm glow behind it */
-    var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(THREE, "rgba(232,196,110,0.55)", "rgba(232,196,110,0)"), depthWrite: false, transparent: true }));
-    glow.scale.set(4.4, 4.4, 1); glow.position.z = -0.8; rig.add(glow);
-
     /* Glossy dates orbiting */
     var orbit = new THREE.Group(); orbit.rotation.set(0.42, 0, -0.18); tilt.add(orbit);
     var dateGeo = new THREE.SphereGeometry(1, 32, 20);
@@ -208,7 +166,7 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
     }));
     rig.add(points);
 
-    /* Place the medallion where the CSS emblem sits, so layout and RTL decide it */
+    /* Centre the orbit on the #x-orb box, so layout and RTL decide it */
     function layout() {
       var w = hero.clientWidth, h = hero.clientHeight;
       if (!w || !h) return;
@@ -233,8 +191,6 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
       sm.y += (input.y - sm.y) * 0.06;
       tilt.rotation.x = sm.y * 0.35;
       tilt.rotation.y = sm.x * 0.5;
-      medal.rotation.y = t * 0.32;
-      medal.position.y = Math.sin(t * 0.8) * 0.05;
       dates.forEach(function (o) {
         var a = o.a + t * o.speed;
         o.mesh.position.set(Math.cos(a) * o.r, o.y + Math.sin(t * 0.9 + o.a) * 0.06, Math.sin(a) * o.r);

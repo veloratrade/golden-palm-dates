@@ -1,12 +1,19 @@
-/* Scroll film: 80 WebP frames (540x960) in media/frames/, scrubbed by scroll.
+/* Scroll film: 80 WebP frames scrubbed by scroll, one set per device (same rule as the hero film):
+     landscape screens >= 760 px -> media/frames-wide/w01..w80.webp (720x405, 16:9 crop that follows the subject)
+     everything else (phones)    -> media/frames/f01..f80.webp      (540x960, 9:16)
+   Only the matching set is downloaded; on rotation across the rule the other set is loaded.
    Frames load only when the film is near, coarse to fine (every 8th, then 4th, 2nd, all),
    so the film is usable after ~10 small files; on Save-Data or 2G only every 4th frame loads. */
 (function () {
   "use strict";
-  var FILM = { count: 80, path: "media/frames/f", ext: ".webp", captions: [0, 0.25, 0.5, 0.75] };
+  var SETS = { portrait: "media/frames/f", wide: "media/frames-wide/w" };
+  var FILM = { count: 80, path: SETS.portrait, ext: ".webp", captions: [0, 0.25, 0.5, 0.75] };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var film = document.getElementById("scroll-film");
   if (!film) return;
+  var wideMq = window.matchMedia(film.getAttribute("data-wide-query") || "(min-width: 760px) and (min-aspect-ratio: 1/1)");
+  FILM.path = wideMq.matches ? SETS.wide : SETS.portrait;
+  film.classList.toggle("x-film--wide", wideMq.matches);
   var canvas = document.getElementById("x-film-canvas");
   var ctx = canvas.getContext("2d");
   var lines = film.querySelectorAll(".x-film__line");
@@ -16,16 +23,21 @@
   var frames = [], loaded = 0, drawnSrc = null, ticking = false, p = 0, shownCap = -1, started = false;
 
   function url(i) { return FILM.path + (i + 1 < 10 ? "0" : "") + (i + 1) + FILM.ext; }
-  for (var i = 0; i < n; i++) {
-    var im = new Image();
-    im.decoding = "async";
-    im.onload = function () {
-      this.x_ok = true; loaded++;
-      if (loaded === 1) film.classList.add("has-frames");
-      schedule();
-    };
-    frames.push(im);
+  function makeFrames() {
+    frames = []; loaded = 0; drawnSrc = null;
+    for (var i = 0; i < n; i++) {
+      var im = new Image();
+      im.decoding = "async";
+      im.onload = function () {
+        if (frames.indexOf(this) < 0) return;          // a frame of the set we switched away from
+        this.x_ok = true; loaded++;
+        if (loaded === 1) film.classList.add("has-frames");
+        schedule();
+      };
+      frames.push(im);
+    }
   }
+  makeFrames();
   function want(i) {
     if (i < 0 || i >= n || frames[i].x_req) return;
     if (lite && i % 4 && i !== n - 1) return;
@@ -34,8 +46,12 @@
   }
   /* Load order: every 8th frame, then 4th, 2nd, then the rest, a few at a time */
   var queue = [];
-  [8, 4, 2, 1].forEach(function (step) { for (var k = 0; k < n; k += step) if (queue.indexOf(k) < 0) queue.push(k); });
-  if (queue.indexOf(n - 1) < 0) queue.splice(10, 0, n - 1);
+  function makeQueue() {
+    queue = [];
+    [8, 4, 2, 1].forEach(function (step) { for (var k = 0; k < n; k += step) if (queue.indexOf(k) < 0) queue.push(k); });
+    if (queue.indexOf(n - 1) < 0) queue.splice(10, 0, n - 1);
+  }
+  makeQueue();
   var inflight = 0, MAX = 4;
   function pump() {
     while (inflight < MAX && queue.length) {
@@ -43,7 +59,7 @@
       if (frames[k].x_req || (lite && k % 4 && k !== n - 1)) continue;
       inflight++;
       (function (img) {
-        var done = function () { inflight--; pump(); };
+        var done = function () { inflight = Math.max(0, inflight - 1); pump(); };
         img.addEventListener("load", done, { once: true });
         img.addEventListener("error", done, { once: true });
       })(frames[k]);
@@ -129,5 +145,14 @@
   if (!reduce) window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   update();
-  window.GPD_FILM = { frames: frames, loadedCount: function () { return loaded; } };
+  /* Rotation across the rule: switch to the other frame set */
+  wideMq.addEventListener && wideMq.addEventListener("change", function () {
+    FILM.path = wideMq.matches ? SETS.wide : SETS.portrait;
+    film.classList.toggle("x-film--wide", wideMq.matches);
+    film.classList.remove("has-frames");
+    makeFrames(); makeQueue(); inflight = 0;
+    if (started) { started = false; start(); }
+    schedule();
+  });
+  window.GPD_FILM = { get frames() { return frames; }, loadedCount: function () { return loaded; }, set: function () { return FILM.path; } };
 })();

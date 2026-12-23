@@ -102,19 +102,14 @@
   <div class="page" id="top">
       <main class="main" id="main">
         <section class="x-hero" id="hero">
-          <!-- Hero film: 16:9 (data-landscape) on landscape screens >= 760 px, 9:16 (data-portrait) elsewhere; only one is downloaded. See NOTES. -->
+          <!-- Hero film: 16:9 (data-landscape) on landscape screens >= 760 px, 9:16 (data-portrait) elsewhere; only one file is downloaded (MP4 first, WebM only if H.264 is unsupported). -->
           <div class="x-hero__film" id="x-herofilm" data-portrait="media/hero-720" data-landscape="media/hero-wide" data-wide-query="(min-width: 760px) and (min-aspect-ratio: 1/1)">
             <picture><source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" srcset="media/hero-wide-poster-960.webp 960w, media/hero-wide-poster.webp 1280w" sizes="(min-width: 1200px) 1100px, 92vw" width="1280" height="720"/><source media="(max-width: 759px)" srcset="media/hero-poster-540.webp" width="540" height="960"/><img class="x-hero__poster" src="media/hero-poster-720.webp" width="720" height="1280" fetchpriority="high" decoding="async" alt="خرمای تازه و براق در کنار برگ نخل" data-alt-en="Glossy fresh dates beside palm fronds"/></picture>
+            <video class="x-hero__vid" muted="" autoplay="" loop="" playsinline="" webkit-playsinline="" preload="auto" disablepictureinpicture="" disableremoteplayback="" aria-hidden="true" tabindex="-1"></video>
+            <script>(function(){var b=document.getElementById("x-herofilm"),v=b.querySelector("video");v.muted=true;v.addEventListener("playing",function(){v.classList.add("is-on");window.GPD_VID_T=window.GPD_VID_T||Math.round(performance.now())});var w=matchMedia(b.getAttribute("data-wide-query")).matches,m=v.canPlayType('video/mp4; codecs="avc1.4D401F"'),x=v.canPlayType('video/webm; codecs="vp9"');v.src=b.getAttribute(w?"data-landscape":"data-portrait")+(m||!x?".mp4":".webm");try{var p=v.play();p&&p.catch&&p.catch(function(){})}catch(e){}})();</script>
           </div>
           <div class="x-hero__stage" id="x-stage" aria-hidden="true">
-            <div class="x-orb" id="x-orb">
-              <div class="x-orb__coin" id="x-coin">
-                <div class="x-orb__halo"></div>
-                <div class="x-orb__disc"></div>
-                <div class="x-orb__ring"></div>
-                <img class="x-orb__logo" id="x-emblem" src="media/logo-gold-512.webp" width="512" height="512" alt=""/>
-              </div>
-            </div>
+            <div class="x-orb" id="x-orb"></div>
           </div>
           <span class="x-hero__frame" aria-hidden="true"></span>
           <p class="x-seal" data-seq="" style="--i: 2">
@@ -151,10 +146,10 @@
           </a>
         </section>
 
-        <section class="x-film" id="scroll-film" aria-label="از نخلستان تا جعبه / From palm to box">
+        <section class="x-film" id="scroll-film" data-wide-query="(min-width: 760px) and (min-aspect-ratio: 1/1)" aria-label="از نخلستان تا جعبه / From palm to box">
           <div class="x-film__frame">
             <div class="x-film__screen">
-              <img id="x-film-still" src="media/frames/f01.webp" width="540" height="960" alt="" loading="lazy" decoding="async" fetchpriority="low"/>
+              <picture><source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" srcset="media/frames-wide/w01.webp" width="720" height="405"/><img id="x-film-still" src="media/frames/f01.webp" width="540" height="960" alt="" loading="lazy" decoding="async" fetchpriority="low"/></picture>
               <canvas id="x-film-canvas" aria-hidden="true"></canvas>
             </div>
             <div class="x-film__cap">
