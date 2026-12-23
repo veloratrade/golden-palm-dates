@@ -1,0 +1,28 @@
+{
+  "title": "Golden Palm Dates quote requests",
+  "summary": "Stores price requests sent from the website's quote form; the owner sees every request, newest first.",
+  "refresh": null,
+  "sources": [],
+  "actions": {
+    "submit_request": {
+      "example": {
+        "id": "req-example-0001",
+        "name": "Sara Ahmadi",
+        "company": "Example Foods",
+        "country": "UAE",
+        "phone": "+971 50 000 0000",
+        "email": "sara@example.com",
+        "buyer_type": "export",
+        "varieties": ["Mazafati", "Piarom"],
+        "grade": "A",
+        "quantity": "1",
+        "unit": "container",
+        "packaging": "carton-5",
+        "destination": "Jebel Ali",
+        "message": "Please send FOB price.",
+        "lang": "en"
+      },
+      "visitors": true
+    }
+  }
+}
