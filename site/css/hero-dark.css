@@ -210,3 +210,4 @@ html.vx-open { overflow: hidden; }
 .x-film__stage { isolation: isolate; z-index: 0; }
 .x-film__cap { z-index: 5 !important; }
 .x-film__cap .x-film__cta { background: linear-gradient(180deg, #f3d38e, #d6a348) !important; color: #2a160a !important; border: 0 !important; }
+.x-film { height: 1400vh !important; }

@@ -1,20 +1,19 @@
-/* Scroll film, eight scenes: grove, ripe dates, three varieties, packaging, port, aircraft, trade map, showroom.
+/* Scroll film: seven uncut clips, grove to showroom, driven only by the scroll.
 
-   Nothing moves unless you scroll. The scroll position is the camera: each scene's video is scrubbed
-   (currentTime) from the scroll, at its full 24 fps and original quality, and stops the moment you stop.
-   Scrolling back plays it backwards. The position is smoothed (a short ease toward where you scrolled),
-   so a flick of the wheel glides instead of jumping.
+   Nothing moves unless you scroll. The scroll position is the camera: each clip is scrubbed (currentTime) at its
+   full 24 fps and original quality, backwards when you scroll up, and stops when you stop. The position glides
+   a little behind the scroll so a wheel notch never makes the picture jump.
 
-   Scenes overlap at each join: both keep moving while the outgoing one pushes forward (scales up and
-   softens) and the next one settles in from slightly closer, fading up over it. It reads as one camera
-   move from shot to shot; there is no wipe, frame or line between them.
+   Joins pass through light. Almost every clip has the sun or a strong glow; tools/build-film-seq.py measured the
+   brightest point of each clip's first and last frame (window.GPD_SCENES: in / out, desktop d and phone m).
+   At a join the outgoing clip zooms into its last light, the next clip starts zoomed into its first light on the
+   same spot of the screen and opens out from it, with a short bloom while the two lights overlap. Both clips run
+   whole: the outgoing clip finishes before it is deep in the zoom, the next one starts as it opens.
 
-   Files: media/film/sN/d.mp4 (1280x720, landscape screens >= 760 px) and m.mp4 (540x960, phones), built by
-   tools/build-film-video.py with a keyframe every 6 frames so seeking is instant. Only the scene on screen and
-   its neighbours are loaded; the rest are released. Each scene shows its poster until its video has a frame,
-   so a slow network or a missing file never leaves an empty box (a missing poster borrows the neighbour's).
-   Save-Data / 2G and reduced motion: posters only, swapped at the middle of each join.
-   (Earlier players kept, unused: js/film-frames.js.) */
+   Files: media/film/c<N>/{d,m}.mp4 (1280x720 landscape screens >= 760 px; 540x960 phones), posters
+   c<N>/{d,m}/poster.webp. Only the clip on screen and its neighbours are loaded; the rest are released. A clip shows
+   its poster until its video has a frame (a missing poster borrows the neighbour's). Save-Data / 2G and reduced
+   motion: posters only, swapped at the middle of each join, no zoom. Older players: js/film-frames.js (unused). */
 (function () {
   "use strict";
   var film = document.getElementById("scroll-film");
@@ -22,9 +21,10 @@
   if (!film || !SCN || !SCN.length) return;
 
   var N = SCN.length;
-  var WEIGHT = [1.05, 1.1, 0.8, 0.75, 0.95, 1, 0.95, 0.95];
-  var T = 0.5;       /* join length in units */
-  var TAIL = 0.35;   /* hold at the end */
+  var WEIGHT = [1, 1.05, 1.2, 0.9, 0.95, 0.9, 0.85];
+  var T = 0.45;     /* join length, units */
+  var TAIL = 0.25;  /* hold at the end */
+  var Z = 3;        /* zoom into the light */
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var conn = navigator.connection || {};
@@ -44,7 +44,7 @@
 
   /* ---------- layers ---------- */
   var L = [];
-  function base(k) { return "media/film/s" + (k + 1) + "/"; }
+  function base(k) { return "media/film/c" + (k + 1) + "/"; }
   for (var k = 0; k < N; k++) {
     var el = document.createElement("div");
     el.className = "x-film__layer";
@@ -54,7 +54,7 @@
     var v = null;
     if (!still) {
       v = document.createElement("video");
-      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = "none"; v.loop = false;
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = "none";
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
       v.setAttribute("disablepictureinpicture", ""); v.setAttribute("disableremoteplayback", "");
       v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
@@ -63,10 +63,10 @@
     stage.appendChild(el);
     L.push({ el: el, img: im, v: v, loaded: false, ready: false, want: 0 });
   }
-  L.forEach(function (l, k) {
+  L.forEach(function (l) {
     if (!l.v) return;
     l.v.addEventListener("loadeddata", function () {
-      /* Some mobile browsers paint nothing for a never-played video: play one frame, pause */
+      /* some mobile browsers paint nothing for a video that never played: play a frame, pause */
       var p = l.v.play();
       var done = function () { l.v.pause(); l.ready = true; l.el.classList.add("is-ready"); seek(l); };
       if (p && p.then) p.then(done, done); else done();
@@ -110,71 +110,91 @@
   }
 
   /* ---------- timeline ---------- */
-  function e(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
-  /* where scene k's own clip is at position x: it runs from half a join before its start to half a join after its end */
+  function clamp(x) { return Math.min(1, Math.max(0, x)); }
+  function sm(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+  function easeIn(t) { t = clamp(t); return t * t * t; }
+  function easeOut(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+  function bell(t) { return Math.sin(Math.PI * clamp(t)); }
+  /* clip k's own time: starts as it opens out of the light, ends just after the next join begins */
   function local(k, x) {
-    var a = k === 0 ? 0 : starts[k] - T / 2;
-    var b = k === N - 1 ? total : starts[k] + (WEIGHT[k] || 1) + T / 2;
-    return Math.min(1, Math.max(0, (x - a) / (b - a)));
+    var a = k === 0 ? 0 : starts[k];
+    var b = k === N - 1 ? total : starts[k + 1] - 0.3 * T;
+    return clamp((x - a) / (b - a));
   }
   function locate(x) {
-    var half = T / 2;
     for (var j = 0; j < N - 1; j++) {
-      var b = starts[j + 1];
-      if (x > b - half && x < b + half) return { join: j, t: (x - (b - half)) / T };
+      var m = starts[j + 1];
+      if (x > m - T / 2 && x < m + T / 2) return { join: j, t: (x - (m - T / 2)) / T };
     }
     var s = 0;
     for (var i = 0; i < N; i++) if (x >= starts[i]) s = i;
-    return { scene: s };
+    return { clip: s };
   }
   function target() {
     var r = film.getBoundingClientRect();
     var span = r.height - window.innerHeight;
-    var p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+    var p = span > 0 ? clamp(-r.top / span) : 0;
     return Math.min(total, p * ALL);
   }
 
-  var shownCap = -1, began = false, pos = -1, raf = 0, last = 0, lastKey = "";
-  var desk = kind === "d";
-  function caption(c) {
+  var shownCap = -1, began = false, pos = -1, raf = 0, last = 0;
+  function caption(clip, u) {
+    var caps = SCN[clip].caps || [clip];
+    var c = caps[Math.min(caps.length - 1, Math.max(0, Math.floor((u - 0.06) * caps.length)))];
     if (c === shownCap) return;
     shownCap = c;
     film.setAttribute("data-scene", String(c + 1));
     lines.forEach(function (l, i) { l.classList.toggle("is-on", i === c); });
   }
-  function style(k, vis, z, scale, blur, op) {
+  function focus(k, which) {
+    var f = (SCN[k][kind] || {})[which] || [0.5, 0.4];
+    /* a light on the very edge would make a lopsided zoom: keep the anchor a little inside the frame */
+    return [Math.min(0.85, Math.max(0.15, f[0])), Math.min(0.85, Math.max(0.12, f[1]))];
+  }
+  function set(k, vis, z, origin, tx, ty, scale, blur, bright, op) {
     var s = L[k].el.style;
     s.visibility = vis ? "visible" : "hidden";
     if (!vis) return;
     s.zIndex = z;
-    s.transform = scale === 1 ? "none" : "scale(" + scale.toFixed(4) + ")";
-    s.filter = blur > 0.05 ? "blur(" + blur.toFixed(2) + "px)" : "none";
+    s.transformOrigin = (origin[0] * 100).toFixed(2) + "% " + (origin[1] * 100).toFixed(2) + "%";
+    s.transform = scale === 1 && !tx && !ty ? "none"
+      : "translate(" + (tx * 100).toFixed(3) + "%," + (ty * 100).toFixed(3) + "%) scale(" + scale.toFixed(4) + ")";
+    var f = "";
+    if (blur > 0.05) f += "blur(" + blur.toFixed(2) + "px) ";
+    if (bright > 1.005) f += "brightness(" + bright.toFixed(3) + ")";
+    s.filter = f || "none";
     s.opacity = op >= 0.999 ? "1" : op.toFixed(3);
   }
+  function cover(t, f, sc) { return Math.min(f * sc - f, Math.max(1 - f - (1 - f) * sc, t)); }
   function render(x) {
     var at = locate(x);
-    var cur = at.scene != null ? at.scene : (at.t < 0.5 ? at.join : at.join + 1);
-    caption(cur);
+    var clip = at.clip != null ? at.clip : (at.t < 0.5 ? at.join : at.join + 1);
+    caption(clip, local(clip, x));
     film.style.setProperty("--p", (x / total).toFixed(4));
-    film.setAttribute("data-pos", at.scene != null ? String(at.scene + 1) : "join" + (at.join + 1) + ":" + at.t.toFixed(2));
-    var a = -1, b = -1, t = 0;
-    if (at.scene != null) a = at.scene;
-    else if (still) a = cur;
-    else { a = at.join; b = at.join + 1; t = at.t; }
-    var B = desk ? 10 : 6;   /* blur in px at the height of a join */
+    film.setAttribute("data-pos", at.clip != null ? String(at.clip + 1) : "join" + (at.join + 1) + ":" + at.t.toFixed(2));
+    var a = -1, b = -1;
+    if (at.clip != null || still) a = clip;
+    else { a = at.join; b = at.join + 1; }
+    var B = kind === "d" ? 5 : 3;
     for (var k = 0; k < N; k++) {
-      if (k === a && b < 0) style(k, true, 1, 1, 0, 1);
-      else if (k === a) {
-        /* outgoing: keeps moving, pushes forward and softens */
-        var o = e(t);
-        style(k, true, 1, 1 + 0.32 * o, B * o, 1);
-      } else if (k === b) {
-        /* incoming: settles from slightly closer, sharpens, fades up over the outgoing scene */
-        var n = e(t);
-        style(k, true, 2, 1.16 - 0.16 * n, B * (1 - n) * 0.9, e(Math.min(1, t * 1.25)));
-      } else style(k, false);
+      if (k === a && b < 0) { set(k, true, 1, [0.5, 0.5], 0, 0, 1, 0, 1, 1); continue; }
+      if (b < 0 || (k !== a && k !== b)) { set(k, false); continue; }
+      var t = at.t, fo = focus(a, "out"), fi = focus(b, "in");
+      if (k === a) {
+        /* outgoing: dives into its last light */
+        var zi = sm(t / 0.6);
+        set(k, true, 1, fo, 0, 0, 1 + (Z - 1) * zi, B * sm((t - 0.3) / 0.4), 1 + 0.45 * bell((t - 0.2) / 0.6), 1);
+      } else {
+        /* incoming: starts deep in its first light, placed on the outgoing light, opens out */
+        var n = easeOut((t - 0.38) / 0.62);
+        var op = sm((t - 0.36) / 0.26);
+        var sc = Z - (Z - 1) * n;
+        /* never let the shifted layer uncover the screen edge */
+        var tx = cover((fo[0] - fi[0]) * (1 - n), fi[0], sc), ty = cover((fo[1] - fi[1]) * (1 - n), fi[1], sc);
+        set(k, true, 2, fi, tx, ty, sc,
+            B * (1 - sm((t - 0.4) / 0.35)), 1 + 0.45 * bell((t - 0.2) / 0.6) * (1 - n), op);
+      }
     }
-    /* scrub what is visible; keep neighbours loaded, release the rest */
     var keep = {};
     (b >= 0 ? [a - 1, a, a + 1, b, b + 1] : [a - 1, a, a + 1]).forEach(function (k) { if (k >= 0 && k < N) keep[k] = 1; });
     for (var m = 0; m < N; m++) {
@@ -188,13 +208,12 @@
     last = now;
     var goal = target();
     if (pos < 0 || still) pos = goal;
-    else pos += (goal - pos) * (1 - Math.exp(-dt * 9));
-    if (Math.abs(goal - pos) < 0.0004) pos = goal;
+    else pos += (goal - pos) * (1 - Math.exp(-dt * 10));
+    if (Math.abs(goal - pos) < 0.0003) pos = goal;
     render(pos);
     if (pos !== goal) raf = requestAnimationFrame(frame); else last = 0;
   }
   function kick() { if (began && !raf) raf = requestAnimationFrame(frame); }
-
   function begin() { if (began) return; began = true; kick(); }
   function watch() {
     if (!("IntersectionObserver" in window)) { begin(); return; }
@@ -206,12 +225,12 @@
   if (document.readyState === "complete") watch(); else window.addEventListener("load", watch);
   window.addEventListener("scroll", kick, { passive: true });
   window.addEventListener("resize", kick);
-  caption(0);
+  caption(0, 0);
 
   if (wideMq.addEventListener) wideMq.addEventListener("change", function () {
     for (var k = 0; k < N; k++) { unload(k); L[k].img.removeAttribute("src"); delete L[k].img.dataset.borrowed; }
-    kind = wideMq.matches ? "d" : "m"; desk = kind === "d";
-    film.classList.toggle("x-film--wide", desk);
+    kind = wideMq.matches ? "d" : "m";
+    film.classList.toggle("x-film--wide", kind === "d");
     pos = -1; kick();
   });
 
@@ -220,6 +239,6 @@
     loaded: function () { return L.map(function (l, k) { return l.loaded ? k + 1 : 0; }).filter(Boolean); },
     playing: function () { return L.map(function (l, k) { return l.v && !l.v.paused ? k + 1 : 0; }).filter(Boolean); },
     times: function () { return L.map(function (l) { return l.v && l.ready ? +l.v.currentTime.toFixed(2) : null; }); },
-    units: ALL
+    units: ALL, weights: WEIGHT, join: T
   };
 })();
