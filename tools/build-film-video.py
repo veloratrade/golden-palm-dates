@@ -7,7 +7,8 @@ Not shipped with the site. Needs ffmpeg and Pillow. Source videos are only read,
 
 Writes site/media/film/sN/d.mp4 (1280x720, the full 16:9 frame) and site/media/film/sN/m.mp4
 (540x960, the phone reframing from build-film.py: same keyframe windows, now at the full 24 fps),
-H.264 High, no audio, keyframe every 2 s, faststart. The scroll-scrubbed frame sets played at
+H.264 High, no audio, faststart, a keyframe every 6 frames and no B-frames: the player scrubs these
+with the scroll (currentTime), and a short GOP keeps every seek quick and sharp. The scroll-scrubbed frame sets played at
 3-6 fps and blended neighbouring frames, which stuttered, ghosted moving subjects and softened detail;
 the videos play at the source's own 24 fps.
 Scene 1 (grove) gets a light denoise: its foliage texture shimmers from frame to frame in the source.
@@ -26,7 +27,7 @@ CRF_OVERRIDE = {0: (26, 27)}  # the grove: foliage costs bits; a slightly higher
 
 def enc_args(crf, out):
     return ["-an", "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-profile:v", "high", "-pix_fmt", "yuv420p",
-            "-g", "48", "-movflags", "+faststart", "-y", out]
+            "-g", "6", "-keyint_min", "6", "-sc_threshold", "0", "-bf", "0", "-movflags", "+faststart", "-y", out]
 
 
 def main(src_dir):
