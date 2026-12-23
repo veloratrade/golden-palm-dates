@@ -1,7 +1,7 @@
 # Deploying the Golden Palm Dates site
 
 The whole website is the `site/` folder. It is plain static files (HTML, CSS, JS, WebP images,
-one font, three.js), all with relative paths, so it runs from any static host, from a sub-path
+one font), all with relative paths, so it runs from any static host, from a sub-path
 (e.g. `user.github.io/golden-palm-dates/`) or straight from a folder. There is no build step.
 
 ```
@@ -11,10 +11,9 @@ site/
   js/config.js          <- the ONE file to edit before going live (form + contact)
   js/app.js             language, header, menu, quote form
   js/film.js            scroll film (phones: media/frames/f01..f80.webp 9:16; landscape >= 760 px: media/frames-wide/w01..w80.webp 16:9; progressive)
-  js/hero3d.js          3D orbiting dates (loads vendor/three.module.min.js after the page)
+  js/hero.js            hero load sequence (no 3D; three.js removed Dec 2026)
   media/                photos (WebP, responsive sizes) and the 80 film frames
   fonts/                Vazirmatn variable font (SIL OFL, licence included)
-  vendor/               three.js r160 (MIT, licence included)
   _headers              cache headers for Cloudflare Pages (ignored elsewhere)
   .nojekyll             tells GitHub Pages to serve files as they are
 ```
@@ -45,7 +44,7 @@ Nothing is loaded from Google Fonts or a CDN, so the page also works where those
    Build output directory: **`site`**.
 3. Save and deploy. Add the custom domain under the project's Custom domains tab.
 
-`site/_headers` gives photos, frames, the font and three.js long cache lifetimes.
+`site/_headers` gives photos, frames, and the font long cache lifetimes.
 
 ## 2b. GitHub Pages
 

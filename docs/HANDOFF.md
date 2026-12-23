@@ -7,10 +7,10 @@
   frosted glass with gold hairline, shrinks on scroll; gold centre-out underline (also marks the current section);
   below 1280 px a burger opens a full-screen ivory menu with staggered reveal (Esc, focus trap, scroll lock).
 - Hero: thin inset gold frame, «برداشت تازه ۱۴۰۵» seal, bigger metallic palm-green headline, scroll cue into the film;
-  three.js glossy dates orbiting over the hero film (gold medallion removed Dec 2026 at the owner's request), pointer/gyroscope tilt.
+  the hero film with the stamp, headline and actions over it; the three.js medallion and orbiting dates were removed in Dec 2026 at the owner's request (no WebGL, no three.js download).
 - Scroll film: 80 WebP frames per device, loaded near the film, coarse to fine: 9:16 set `site/media/frames/` (phones) and a 16:9 set `site/media/frames-wide/` (landscape >= 760 px, 720x405 crops of the same source that follow the subject).
 - Sections unchanged in content: gift collection, three ways to buy, varieties, grades, export steps, packaging, why us, quote form.
-- Static hosting: `site/` with relative paths, self-hosted font and three.js, form via `site/js/config.js` (JSON endpoint or mailto). See `DEPLOY.md`.
+- Static hosting: `site/` with relative paths, self-hosted font, form via `site/js/config.js` (JSON endpoint or mailto). See `DEPLOY.md`.
 
 ## Still open (waiting on the owner)
 - Real brand name, phone/WhatsApp, address, social links.

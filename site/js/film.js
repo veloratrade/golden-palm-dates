@@ -125,7 +125,7 @@
   function schedule() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
   /* Start loading after the page itself has loaded. If the visitor is already close to the film,
-     start at once; otherwise first let the hero's 3D scene arrive (or wait 3.5 s), then preload
+     start at once; otherwise wait 3.5 s, then preload
      while the film is within ~1.5 screens, so the frames never compete with the first view. */
   function observe(margin) {
     if (!("IntersectionObserver" in window)) { start(); return; }
@@ -138,7 +138,6 @@
     observe("50%");
     var gated = false;
     function later() { if (!gated) { gated = true; observe("150%"); } }
-    document.addEventListener("gpd:3d", later, { once: true });
     setTimeout(later, 3500);
   }
   if (document.readyState === "complete") watch(); else window.addEventListener("load", watch);
