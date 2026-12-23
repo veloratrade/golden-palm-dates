@@ -8,6 +8,8 @@
   var base = (document.currentScript && document.currentScript.src) || location.href;
   var THREE_URL = new URL("../vendor/three.module.min.js", base).href;
   var MEDIA = new URL("../media/", base).href;
+  /* Quote link: the form on this page if there is one, else the main site's form. */
+  var QUOTE = document.getElementById("quote") ? "#quote" : new URL("../../index.html#quote", base).href;
 
   /* Names, regions and descriptions are copied from site/index.html. Visual params are not claims. */
   var V = {
@@ -49,7 +51,7 @@
       '<p class="vx__reg"></p><p class="vx__desc"></p>' +
       '<div class="vx__chips" role="tablist" aria-label="ارقام"></div>' +
       '<p class="vx__note">مدل سه‌بعدی و عکس‌ها نمونه‌اند.</p>' +
-      '<a class="vx__cta" href="../../index.html#quote">درخواست قیمت</a>' +
+      '<a class="vx__cta" href="' + QUOTE + '">درخواست قیمت</a>' +
       '</div></div>';
     document.body.appendChild(dlg);
     stage = dlg.querySelector(".vx__stage");
@@ -65,6 +67,7 @@
       cw.appendChild(b); chips[k] = b;
     });
     dlg.querySelector(".vx__close").addEventListener("click", close);
+    dlg.querySelector(".vx__cta").addEventListener("click", function () { close(); });
     dlg.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
 
@@ -225,7 +228,8 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-variety]");
-    if (!t) return;
+    /* only our lowercase keys; the main page's quote buttons use data-variety="Mazafati" etc. for the form */
+    if (!t || !V[t.getAttribute("data-variety")]) return;
     e.preventDefault(); open(t.getAttribute("data-variety"));
   });
   window.GPD_openVariety = open;
