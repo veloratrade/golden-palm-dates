@@ -85,12 +85,18 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
     try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
     catch (e) { return false; }
   }
-  if (reduce || !hasWebGL()) return;
-  var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 9000); });
+  if (reduce || !hasWebGL()) { setTimeout(function () { document.dispatchEvent(new Event("gpd:3d")); }, 0); return; }
   var ready = emblem.complete ? Promise.resolve() : new Promise(function (res) { emblem.addEventListener("load", res); emblem.addEventListener("error", res); });
-  Promise.race([import(THREE_URL), timeout])
+  /* three.js (~165 KB compressed) is fetched only after the page has loaded, so it never
+     competes with the first view; the CSS medallion shows until the 3D scene is ready. */
+  var afterLoad = new Promise(function (res) { if (document.readyState === "complete") res(); else window.addEventListener("load", res); });
+  afterLoad.then(function () {
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 12000); });
+    return Promise.race([import(THREE_URL), timeout]);
+  })
     .then(function (THREE) { return ready.then(function () { start3D(THREE); }); })
-    .catch(function () { /* the CSS emblem stays */ });
+    .catch(function () { /* the CSS emblem stays */ })
+    .then(function () { document.dispatchEvent(new Event("gpd:3d")); });
 
   function glowTexture(THREE, inner, outer) {
     var c = document.createElement("canvas"); c.width = c.height = 128;

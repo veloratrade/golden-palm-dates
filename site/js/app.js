@@ -119,7 +119,7 @@
         else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
-    window.addEventListener("resize", function () { if (window.innerWidth >= 1180) closeMenu(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth >= 1280) closeMenu(false); });
   }
 
   /* ---------- Shortcuts into the form ---------- */

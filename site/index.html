@@ -13,7 +13,8 @@
   <link rel="icon" type="image/png" href="media/favicon-64.png"/>
   <link rel="apple-touch-icon" href="media/apple-touch-icon.png"/>
   <link rel="preload" href="fonts/Vazirmatn-wght.woff2" as="font" type="font/woff2" crossorigin=""/>
-  <link rel="preload" as="image" href="media/hero-dates-1584.webp" imagesrcset="media/hero-dates-800.webp 800w, media/hero-dates-1584.webp 1584w" imagesizes="(max-width: 759px) 100vw, 1120px"/>
+  <link rel="preload" as="image" href="media/hero-dates-mobile.webp" media="(max-width: 759px)" fetchpriority="high"/>
+  <link rel="preload" as="image" imagesrcset="media/hero-dates-800.webp 800w, media/hero-dates-1584.webp 1584w" imagesizes="1120px" media="(min-width: 760px)" fetchpriority="high"/>
   <script>document.documentElement.classList.add("x-js");try{var l=localStorage.getItem("gpd-lang");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
   <link rel="stylesheet" href="css/site.css"/>
   <script src="js/config.js" defer=""></script>
@@ -98,7 +99,7 @@
   <div class="page" id="top">
       <main class="main" id="main">
         <section class="x-hero" id="hero">
-          <img class="x-hero__bg" src="media/hero-dates-1584.webp" srcset="media/hero-dates-800.webp 800w, media/hero-dates-1584.webp 1584w" sizes="(max-width: 759px) 100vw, 1120px" width="1584" height="672" fetchpriority="high" decoding="async" alt="خرمای تازه و براق در کنار برگ نخل" data-alt-en="Glossy fresh dates beside palm fronds"/>
+          <picture><source media="(max-width: 759px)" srcset="media/hero-dates-mobile.webp" width="480" height="672"/><img class="x-hero__bg" src="media/hero-dates-1584.webp" srcset="media/hero-dates-800.webp 800w, media/hero-dates-1584.webp 1584w" sizes="1120px" width="1584" height="672" fetchpriority="high" decoding="async" alt="خرمای تازه و براق در کنار برگ نخل" data-alt-en="Glossy fresh dates beside palm fronds"/></picture>
           <div class="x-hero__stage" id="x-stage" aria-hidden="true">
             <div class="x-orb" id="x-orb">
               <div class="x-orb__coin" id="x-coin">
@@ -147,7 +148,7 @@
         <section class="x-film" id="scroll-film" aria-label="از نخلستان تا جعبه / From palm to box">
           <div class="x-film__frame">
             <div class="x-film__screen">
-              <img id="x-film-still" src="media/frames/f01.webp" width="540" height="960" alt="" loading="lazy" decoding="async"/>
+              <img id="x-film-still" src="media/frames/f01.webp" width="540" height="960" alt="" loading="lazy" decoding="async" fetchpriority="low"/>
               <canvas id="x-film-canvas" aria-hidden="true"></canvas>
             </div>
             <div class="x-film__cap">

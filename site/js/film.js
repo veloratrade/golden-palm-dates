@@ -72,8 +72,13 @@
   function draw(idx) {
     var img = nearest(idx);
     if (!img) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    /* Never draw more pixels than the 540x960 source has: on phones the cover scale is about 1,
+       so a 1x canvas holds every source pixel and costs 4-7x less to repaint than a DPR-sized one. */
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    var cover = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+    var dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, 1 / cover));
+    var w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     if (!w || !h) return;
     var resized = canvas.width !== w || canvas.height !== h;
     if (resized) { canvas.width = w; canvas.height = h; }
@@ -103,13 +108,24 @@
   }
   function schedule() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
-  /* Start loading when the film is within ~1.5 screens */
-  if ("IntersectionObserver" in window) {
+  /* Start loading after the page itself has loaded. If the visitor is already close to the film,
+     start at once; otherwise first let the hero's 3D scene arrive (or wait 3.5 s), then preload
+     while the film is within ~1.5 screens, so the frames never compete with the first view. */
+  function observe(margin) {
+    if (!("IntersectionObserver" in window)) { start(); return; }
     var io = new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); schedule(); }
-    }, { rootMargin: "150% 0px 150% 0px" });
+    }, { rootMargin: margin + " 0px " + margin + " 0px" });
     io.observe(film);
-  } else { start(); }
+  }
+  function watch() {
+    observe("50%");
+    var gated = false;
+    function later() { if (!gated) { gated = true; observe("150%"); } }
+    document.addEventListener("gpd:3d", later, { once: true });
+    setTimeout(later, 3500);
+  }
+  if (document.readyState === "complete") watch(); else window.addEventListener("load", watch);
   if (!reduce) window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   update();
