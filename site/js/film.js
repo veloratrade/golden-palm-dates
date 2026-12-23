@@ -25,6 +25,14 @@
   var T = 0.45;     /* join length, units */
   var TAIL = 0.25;  /* hold at the end */
   var Z = 3;        /* zoom into the light */
+  /* Joins whose subject carries across are aimed at the subject, not the sun (the sun sits high in these
+     frames, so aiming at it made the camera rise to the sky and drop back down):
+     1 grove -> ripe dates: the frames already match, a straight push from bunch to bunch.
+     2 ripe dates -> varieties: into the last close-up date, out of the dates in the middle bowl. */
+  var JOINS = {
+    0: { z: 1.7, bloom: 0.12, d: { out: [0.48, 0.45], in: [0.47, 0.42] }, m: { out: [0.45, 0.45], in: [0.5, 0.4] } },
+    1: { z: 3, bloom: 0.2, d: { out: [0.62, 0.38], in: [0.6, 0.36] }, m: { out: [0.48, 0.45], in: [0.68, 0.45] } }
+  };
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var conn = navigator.connection || {};
@@ -146,8 +154,9 @@
     film.setAttribute("data-scene", String(c + 1));
     lines.forEach(function (l, i) { l.classList.toggle("is-on", i === c); });
   }
-  function focus(k, which) {
-    var f = (SCN[k][kind] || {})[which] || [0.5, 0.4];
+  function focus(k, which, j) {
+    var o = JOINS[j] && JOINS[j][kind];
+    var f = (o && o[which]) || (SCN[k][kind] || {})[which] || [0.5, 0.4];
     /* a light on the very edge would make a lopsided zoom: keep the anchor a little inside the frame */
     return [Math.min(0.85, Math.max(0.15, f[0])), Math.min(0.85, Math.max(0.12, f[1]))];
   }
@@ -179,20 +188,21 @@
     for (var k = 0; k < N; k++) {
       if (k === a && b < 0) { set(k, true, 1, [0.5, 0.5], 0, 0, 1, 0, 1, 1); continue; }
       if (b < 0 || (k !== a && k !== b)) { set(k, false); continue; }
-      var t = at.t, fo = focus(a, "out"), fi = focus(b, "in");
+      var t = at.t, fo = focus(a, "out", at.join), fi = focus(b, "in", at.join);
+      var J = JOINS[at.join] || {}, Zj = J.z || Z, BL = J.bloom != null ? J.bloom : 0.45;
       if (k === a) {
         /* outgoing: dives into its last light */
         var zi = sm(t / 0.6);
-        set(k, true, 1, fo, 0, 0, 1 + (Z - 1) * zi, B * sm((t - 0.3) / 0.4), 1 + 0.45 * bell((t - 0.2) / 0.6), 1);
+        set(k, true, 1, fo, 0, 0, 1 + (Zj - 1) * zi, B * sm((t - 0.3) / 0.4), 1 + BL * bell((t - 0.2) / 0.6), 1);
       } else {
         /* incoming: starts deep in its first light, placed on the outgoing light, opens out */
         var n = easeOut((t - 0.38) / 0.62);
         var op = sm((t - 0.36) / 0.26);
-        var sc = Z - (Z - 1) * n;
+        var sc = Zj - (Zj - 1) * n;
         /* never let the shifted layer uncover the screen edge */
         var tx = cover((fo[0] - fi[0]) * (1 - n), fi[0], sc), ty = cover((fo[1] - fi[1]) * (1 - n), fi[1], sc);
         set(k, true, 2, fi, tx, ty, sc,
-            B * (1 - sm((t - 0.4) / 0.35)), 1 + 0.45 * bell((t - 0.2) / 0.6) * (1 - n), op);
+            B * (1 - sm((t - 0.4) / 0.35)), 1 + BL * bell((t - 0.2) / 0.6) * (1 - n), op);
       }
     }
     var keep = {};
