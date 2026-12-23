@@ -1,24 +1,23 @@
-# Handoff — 2026-12-23
+# Handoff — 2026-12-23 (updated)
 
-## Done (in site/index.html)
-- Palette: ivory/sand base, date-brown text, palm green brand colour (#1f4a36 / #143024), gold only as accent (#b8913f). Owner does NOT want Velora's black-and-gold; he wants Velora's 3D feel.
-- Hero: three.js gold medallion (palm + crescent emblem) with 9 orbiting glossy dates and gold dust; pointer / gyroscope tilt; CSS 3D fallback; pixel ratio ≤1.5; paused off-screen.
-- `#scroll-film`: 300vh sticky canvas scrubbing 80 frames of the owner's video (grove → palm → bunch → falling date → gift box), 4 FA/EN captions at 0/25/50/75 %, full-screen on phones, 9:16 centred on desktop, reduced-motion = last frame.
-- Sections: three ways to buy (retail / wholesale-export / import), Gift Collection (luxury-box), varieties (Mazafati, Piarom, Rabbi, Zahedi, Kabkab, Shahani + imported Medjool, Sukkari, Ajwa, Barhi) with per-variety quote buttons, grades A+/A/B table, 6-step export process, packaging & private label, why us (no invented stats), quote form, footer «اطلاعات تماس به‌زودی».
-- FA/EN switch, RTL, Vazirmatn, Persian digits.
+## Done
+- Palette: ivory/sand base, date-brown text, palm green brand colour (#1f4a36 / #143024), gold only as accent (#b8913f). No black-and-gold.
+- Luxury header: palm-green announcement strip rotating «صادرات، عمده و خرده | نمونه‌ی رایگان برای خریداران عمده» and «مجموعه‌ی هدیه‌ی نوروز ۱۴۰۵»;
+  centred gold emblem + «نخلستان طلایی» + "GOLDEN PALM · EST. IRAN"; nav split on both sides (≥1280 px); FA/EN and gold-outlined «درخواست قیمت» at the edges;
+  frosted glass with gold hairline, shrinks on scroll; gold centre-out underline (also marks the current section);
+  below 1280 px a burger opens a full-screen ivory menu with staggered reveal (Esc, focus trap, scroll lock).
+- Hero: thin inset gold frame, «برداشت تازه ۱۴۰۵» seal, bigger metallic palm-green headline, scroll cue into the film;
+  three.js gold medallion with orbiting dates (now with the emblem visible on its face), pointer/gyroscope tilt, CSS 3D fallback.
+- Scroll film: 80 WebP frames as files in `site/media/frames/`, loaded after the page, coarse to fine.
+- Sections unchanged in content: gift collection, three ways to buy, varieties, grades, export steps, packaging, why us, quote form.
+- Static hosting: `site/` with relative paths, self-hosted font and three.js, form via `site/js/config.js` (JSON endpoint or mailto). See `DEPLOY.md`.
 
-## Stopped mid-way (not applied): luxury header
-Owner said the header is too plain. Requested:
-- Thin palm-green announcement strip rotating «صادرات، عمده و خرده | نمونه‌ی رایگان برای خریداران عمده» and «مجموعه‌ی هدیه‌ی نوروز ۱۴۰۵».
-- Centred lockup: gold emblem + «نخلستان طلایی» (heavy Vazirmatn) + "GOLDEN PALM · EST. IRAN", nav split on both sides, FA/EN + gold-outlined «درخواست قیمت» at edges; frosted glass, gold hairline, shrinks on scroll; gold centre-out underline on nav.
-- Mobile: full-screen ivory menu with staggered reveal.
-- Hero: thin inset gold frame, «برداشت تازه ۱۴۰۵» seal, bigger metallic headline, scroll cue into the film.
-
-## Still open
+## Still open (waiting on the owner)
 - Real brand name, phone/WhatsApp, address, social links.
-- Verify variety regions, grades, pack sizes (drafted, not confirmed by owner).
-- Not yet tested on a real phone: 3D scene, gyroscope, scroll film smoothness.
-- Hosting/domain; replace Hark-specific backend for the quote form.
+- Confirm variety regions, grades, the kg/ton/container figures and pack sizes (drafted, not confirmed).
+- Choose the form service (Formspree / Web3Forms / own endpoint) or an inbox for the mailto fallback.
+- Hosting/domain choice; then set the absolute og:image URL.
+- Real-phone check on an actual iPhone (Safari) and Android: tested here only in emulation (see PR).
 - Owner wants reports via Bale bot: repo secret BALE_BOT_TOKEN in veloratrade/dastyar is empty (BALE_CHAT_ID is set).
 
 ## Owner's rules

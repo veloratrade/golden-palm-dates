@@ -1074,8 +1074,8 @@ html[lang="en"] .x-seal__top { font-size: 12px; max-width: 76px; }
 }
 .x-cue { font-size: 13px; font-weight: 700; color: var(--x-palm-deep); text-shadow: 0 0 8px rgb(246 239 227 / 0.95); }
 /* The orbiting dates fade out before they reach the copy column, so they never sit behind text. */
-.x-hero__stage canvas { -webkit-mask-image: linear-gradient(270deg, #000 0 52%, transparent 64%); mask-image: linear-gradient(270deg, #000 0 52%, transparent 64%); }
-[dir="rtl"] .x-hero__stage canvas { -webkit-mask-image: linear-gradient(90deg, #000 0 52%, transparent 64%); mask-image: linear-gradient(90deg, #000 0 52%, transparent 64%); }
+.x-hero__stage canvas { -webkit-mask-image: linear-gradient(270deg, #000 0 50%, transparent 60%); mask-image: linear-gradient(270deg, #000 0 50%, transparent 60%); }
+[dir="rtl"] .x-hero__stage canvas { -webkit-mask-image: linear-gradient(90deg, #000 0 50%, transparent 60%); mask-image: linear-gradient(90deg, #000 0 50%, transparent 60%); }
 @media (max-width: 759px) {
   .x-hero__stage canvas, [dir="rtl"] .x-hero__stage canvas { -webkit-mask-image: linear-gradient(180deg, #000 0 40%, transparent 54%); mask-image: linear-gradient(180deg, #000 0 40%, transparent 54%); }
 }
@@ -1083,3 +1083,10 @@ html[lang="en"] .x-seal__top { font-size: 12px; max-width: 76px; }
 .x-hero__sub { color: light-dark(#553d2e, #cdb99c); }
 /* Once real frames draw, the still underneath is covered: stop transforming it every scroll frame. */
 .x-film.has-frames .x-film__frame img { visibility: hidden; will-change: auto; }
+/* Short phone screens (Safari with toolbars): the whole menu fits without scrolling. */
+@media (max-height: 760px) {
+  .x-menu__top { min-height: 56px; }
+  .x-menu__links { padding: 4px 0; }
+  .x-menu__links a { min-height: 50px; font-size: clamp(22px, 6vw, 28px); }
+  .x-menu__foot { gap: 10px; }
+}
