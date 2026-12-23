@@ -13,14 +13,17 @@
   <link rel="icon" type="image/png" href="media/favicon-64.png"/>
   <link rel="apple-touch-icon" href="media/apple-touch-icon.png"/>
   <link rel="preload" href="fonts/Vazirmatn-wght.woff2" as="font" type="font/woff2" crossorigin=""/>
-  <link rel="preload" as="image" href="media/hero-dates-mobile.webp" media="(max-width: 759px)" fetchpriority="high"/>
-  <link rel="preload" as="image" imagesrcset="media/hero-dates-800.webp 800w, media/hero-dates-1584.webp 1584w" imagesizes="1120px" media="(min-width: 760px)" fetchpriority="high"/>
+  <link rel="preload" as="image" href="media/hero-poster-540.webp" media="(max-width: 759px)" fetchpriority="high"/>
+  <link rel="preload" as="image" imagesrcset="media/hero-wide-poster-960.webp 960w, media/hero-wide-poster.webp 1280w" imagesizes="(min-width: 1200px) 1100px, 92vw" media="(min-width: 760px) and (min-aspect-ratio: 1/1)" fetchpriority="high"/>
+  <link rel="preload" as="image" href="media/hero-poster-720.webp" media="(min-width: 760px) and (max-aspect-ratio: 999/1000)" fetchpriority="high"/>
   <script>document.documentElement.classList.add("x-js");try{var l=localStorage.getItem("gpd-lang");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
   <link rel="stylesheet" href="css/site.css"/>
   <script src="js/config.js" defer=""></script>
   <script src="js/app.js" defer=""></script>
   <script src="js/film.js" defer=""></script>
   <script src="js/hero3d.js" defer=""></script>
+  <script src="js/herovideo.js" defer=""></script>
+  <script src="js/motion.js" defer=""></script>
 </head>
 <body>
   <a class="x-skip" href="#main"><span data-l="fa">پرش به محتوا</span><span data-l="en">Skip to content</span></a>
@@ -99,7 +102,10 @@
   <div class="page" id="top">
       <main class="main" id="main">
         <section class="x-hero" id="hero">
-          <picture><source media="(max-width: 759px)" srcset="media/hero-dates-mobile.webp" width="480" height="672"/><img class="x-hero__bg" src="media/hero-dates-1584.webp" srcset="media/hero-dates-800.webp 800w, media/hero-dates-1584.webp 1584w" sizes="1120px" width="1584" height="672" fetchpriority="high" decoding="async" alt="خرمای تازه و براق در کنار برگ نخل" data-alt-en="Glossy fresh dates beside palm fronds"/></picture>
+          <!-- Hero film: 16:9 (data-landscape) on landscape screens >= 760 px, 9:16 (data-portrait) elsewhere; only one is downloaded. See NOTES. -->
+          <div class="x-hero__film" id="x-herofilm" data-portrait="media/hero-720" data-landscape="media/hero-wide" data-wide-query="(min-width: 760px) and (min-aspect-ratio: 1/1)">
+            <picture><source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" srcset="media/hero-wide-poster-960.webp 960w, media/hero-wide-poster.webp 1280w" sizes="(min-width: 1200px) 1100px, 92vw" width="1280" height="720"/><source media="(max-width: 759px)" srcset="media/hero-poster-540.webp" width="540" height="960"/><img class="x-hero__poster" src="media/hero-poster-720.webp" width="720" height="1280" fetchpriority="high" decoding="async" alt="خرمای تازه و براق در کنار برگ نخل" data-alt-en="Glossy fresh dates beside palm fronds"/></picture>
+          </div>
           <div class="x-hero__stage" id="x-stage" aria-hidden="true">
             <div class="x-orb" id="x-orb">
               <div class="x-orb__coin" id="x-coin">
@@ -212,7 +218,7 @@
             <p class="head__sub"><span data-l="fa">برای هر رقم جداگانه قیمت بگیرید؛ فرم پایین صفحه با همان رقم باز می‌شود.</span><span data-l="en">Ask for a price on any variety; the form below opens with it selected.</span></p>
           </div>
           <figure class="band">
-            <img src="media/varieties-1400.webp" srcset="media/varieties-700.webp 700w, media/varieties-1400.webp 1400w" sizes="(max-width: 1120px) 100vw, 1120px" width="1400" height="764" decoding="async" alt="چند رقم خرما کنار هم، از طلایی تا قهوه‌ای تیره" data-alt-en="Several date varieties side by side, from golden to dark brown" loading="lazy"/>
+            <div class="x-par"><img src="media/varieties-1400.webp" srcset="media/varieties-700.webp 700w, media/varieties-1400.webp 1400w" sizes="(max-width: 1120px) 100vw, 1120px" width="1400" height="764" decoding="async" alt="چند رقم خرما کنار هم، از طلایی تا قهوه‌ای تیره" data-alt-en="Several date varieties side by side, from golden to dark brown" loading="lazy"/></div>
             <figcaption><span data-l="fa">رنگ، بافت و شیرینی هر رقم فرق دارد.</span><span data-l="en">Each variety differs in colour, texture and sweetness.</span></figcaption>
           </figure>
           <div class="x-cat">
@@ -390,7 +396,7 @@
           </div>
           <div class="pair">
             <figure class="band">
-              <img src="media/export-1400.webp" srcset="media/export-700.webp 700w, media/export-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 560px" width="1400" height="764" decoding="async" alt="کارتن‌های خرمای آماده صادرات" data-alt-en="Cartons of dates ready for export" loading="lazy"/>
+            <div class="x-par"><img src="media/export-1400.webp" srcset="media/export-700.webp 700w, media/export-1400.webp 1400w" sizes="(max-width: 760px) 100vw, 560px" width="1400" height="764" decoding="async" alt="کارتن‌های خرمای آماده صادرات" data-alt-en="Cartons of dates ready for export" loading="lazy"/></div>
               <figcaption><span data-l="fa">کارتن‌های صادراتی آماده بارگیری</span><span data-l="en">Export cartons ready to load</span></figcaption>
             </figure>
             <div>

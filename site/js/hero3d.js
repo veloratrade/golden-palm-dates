@@ -17,8 +17,8 @@ var THREE_URL = new URL("../vendor/three.module.min.js", (document.currentScript
     started = true;
     requestAnimationFrame(function () { root.classList.add("x-ready"); hero.classList.add("is-in"); });
   }
-  var bg = hero.querySelector(".x-hero__bg");
-  if (bg.complete) go(); else { bg.addEventListener("load", go); bg.addEventListener("error", go); }
+  var bg = hero.querySelector(".x-hero__poster");
+  if (!bg || bg.complete) go(); else { bg.addEventListener("load", go); bg.addEventListener("error", go); }
   setTimeout(go, 1200);
 
   /* Pointer and gyroscope input, shared by the 3D scene and the CSS fallback */

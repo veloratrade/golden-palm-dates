@@ -552,7 +552,6 @@ html[lang="fa"] .x-eyebrow { letter-spacing: 0.04em; }
   --orb-x: 70%; --orb-y: 48%; --orb: clamp(240px, 32vw, 440px);
 }
 [dir="rtl"] .x-hero { --orb-x: 30%; }
-.x-hero__bg { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); transition: transform 2.6s var(--ease-out); }
 .x-hero::before {
   content: ""; position: absolute; inset: 0; z-index: -2;
   background:
@@ -616,7 +615,6 @@ html[lang="fa"] .x-eyebrow { letter-spacing: 0.04em; }
 .x-js .x-hero [data-seq] { opacity: 0; transform: translateY(16px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--i, 0) * 110ms + 450ms); }
 .x-js .x-hero__stage { opacity: 0; transform: scale(0.94); }
 .x-hero.is-in [data-seq], .x-hero.is-in .x-hero__stage { opacity: 1; transform: none; }
-.x-hero.is-in .x-hero__bg { transform: scale(1.02); }
 
 /* Scroll film: a scrubbed image sequence */
 .x-film { position: relative; height: 300vh; width: 100vw; margin-inline: calc(50% - 50vw); }
@@ -1089,4 +1087,80 @@ html[lang="en"] .x-seal__top { font-size: 12px; max-width: 76px; }
   .x-menu__links { padding: 4px 0; }
   .x-menu__links a { min-height: 50px; font-size: clamp(22px, 6vw, 28px); }
   .x-menu__foot { gap: 10px; }
+}
+
+/* ==========================================================================
+   Hero film (js/herovideo.js). Full-bleed behind the hero (object-fit cover):
+   the 16:9 film on landscape screens >= 760 px, the 9:16 film on portrait
+   phones/tablets. Ivory/sand wash only on the text side (mirrored by dir).
+   ========================================================================== */
+.x-hero__film { position: absolute; inset: 0; z-index: -3; overflow: hidden; background: var(--x-sand); pointer-events: none; }
+.x-hero__film img, .x-hero__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+.x-hero__vid { opacity: 0; transition: opacity 1.2s var(--ease-out); }
+.x-hero__vid.is-on { opacity: 1; }
+@media (max-width: 759px) {
+  .x-hero__film img, .x-hero__vid { object-position: 30% 40%; }
+  /* lighter wash than over the old photo: the film stays visible above the copy */
+  .x-hero::before, [dir="rtl"] .x-hero::before {
+    background:
+      radial-gradient(70% 30% at 50% 20%, color-mix(in srgb, var(--x-ivory) 34%, transparent), transparent 70%),
+      linear-gradient(to top, color-mix(in srgb, var(--x-ivory) 93%, transparent) 0%, color-mix(in srgb, var(--x-ivory) 84%, transparent) 50%, color-mix(in srgb, var(--x-ivory) 72%, transparent) 64%, color-mix(in srgb, var(--x-ivory) 22%, transparent) 82%, transparent 100%);
+  }
+}
+@media (min-width: 760px) {
+  .x-hero::before { background:
+    radial-gradient(calc(var(--orb) * 1.1) calc(var(--orb) * 1.1) at var(--orb-x) var(--orb-y), color-mix(in srgb, var(--x-ivory) 40%, transparent), transparent 70%),
+    linear-gradient(90deg, color-mix(in srgb, var(--x-ivory) 90%, transparent) 0%, color-mix(in srgb, var(--x-ivory) 80%, transparent) 40%, color-mix(in srgb, var(--x-ivory) 34%, transparent) 60%, transparent 82%); }
+  [dir="rtl"] .x-hero::before { background:
+    radial-gradient(calc(var(--orb) * 1.1) calc(var(--orb) * 1.1) at var(--orb-x) var(--orb-y), color-mix(in srgb, var(--x-ivory) 40%, transparent), transparent 70%),
+    linear-gradient(270deg, color-mix(in srgb, var(--x-ivory) 90%, transparent) 0%, color-mix(in srgb, var(--x-ivory) 80%, transparent) 40%, color-mix(in srgb, var(--x-ivory) 34%, transparent) 60%, transparent 82%); }
+}
+@media (prefers-reduced-motion: reduce) { .x-hero__vid { display: none; } }
+
+/* ==========================================================================
+   Scroll reveals (js/motion.js). Only elements below the fold at load get
+   [data-rv]; the attribute is removed once the reveal settles.
+   ========================================================================== */
+[data-rv] {
+  transition: opacity 0.9s var(--ease-out), translate 1s var(--ease-out), scale 1.1s var(--ease-out), transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+  transition-delay: var(--rvd, 0ms);
+}
+[data-rv]:not(.is-rv) { opacity: 0; }
+[data-rv="rise"]:not(.is-rv), [data-rv="step"]:not(.is-rv) { translate: 0 28px; }
+[data-rv="soft"]:not(.is-rv) { translate: 0 18px; scale: 0.985; }
+[data-rv="side"]:not(.is-rv) { translate: -26px 0; }
+[dir="rtl"] [data-rv="side"]:not(.is-rv) { translate: 26px 0; }
+[data-rv="zoom"] { transition-duration: 1.2s, 1.2s, 1.2s, 0.5s, 0.5s; }
+[data-rv="zoom"] .x-par img { transition: scale 2.6s var(--ease-out); }
+[data-rv="zoom"]:not(.is-rv) { translate: 0 20px; }
+[data-rv="zoom"]:not(.is-rv) .x-par img { scale: 1.1; }
+
+/* photo parallax: the image moves a little inside its rounded frame */
+.x-par { border-radius: var(--r-xl); overflow: hidden; isolation: isolate; }
+.x-par img { display: block; border-radius: 0; }
+.x-par__img { transform: translate3d(0, 0, 0) scale(1.12); will-change: transform; }
+
+/* export steps: a gold line draws down the steps as you scroll; each dot lights as it is reached */
+.x-steps--line { position: relative; padding-inline-start: 40px; }
+.x-steps__line { position: absolute; inset-block: 44px 40px; inset-inline-start: 11px; width: 2px; border-radius: 1px; background: var(--x-hair); overflow: hidden; }
+.x-steps__fill { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--x-gold), color-mix(in srgb, var(--x-gold) 70%, #fff3d0)); transform: scaleY(0); transform-origin: 50% 0; }
+.x-steps--line .step { position: relative; }
+.x-steps__dot {
+  position: absolute; inset-inline-start: -36px; top: 46px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--x-ivory); border: 2px solid var(--x-hair);
+  transition: background-color 0.5s var(--ease-out), border-color 0.5s var(--ease-out), scale 0.5s var(--ease-out);
+}
+.step.is-lit-step .x-steps__dot { background: var(--x-gold); border-color: var(--x-gold); scale: 1.15; box-shadow: 0 0 0 5px color-mix(in srgb, var(--x-gold) 22%, transparent); }
+@media (max-width: 760px) {
+  .x-steps--line { padding-inline-start: 32px; }
+  .x-steps__line { inset-inline-start: 7px; }
+  .x-steps__dot { inset-inline-start: -30px; top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rv] { opacity: 1 !important; translate: none !important; scale: none !important; }
+  .x-par__img { transform: none !important; }
+}
+/* English on wide screens: mirror the 16:9 film so the date cluster stays opposite the copy (as in Persian). */
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  [dir="ltr"] .x-hero__film img, [dir="ltr"] .x-hero__vid { transform: scaleX(-1); }
 }

@@ -23,3 +23,12 @@
 ## Owner's rules
 - No invented numbers, certificates, years or tonnages.
 - Don't change the approved look without asking; ask at most one question per step.
+
+## Hero film and scroll motion (v2)
+- site/media/hero-720.{webm,mp4} (9:16, portrait phones/tablets) and hero-wide.{webm,mp4} (16:9, landscape >= 760 px),
+  boomerang loops, no audio; posters hero-poster-*.webp / hero-wide-poster*.webp (first frame).
+- js/herovideo.js loads only the matching film after the page has loaded; poster only for reduced motion,
+  data saver or slow connections. To replace a film keep the file names, or change data-portrait /
+  data-landscape on #x-herofilm in index.html (one attribute each).
+- English on wide screens shows the 16:9 film mirrored (last CSS block in css/site.css) so the dates stay opposite the text.
+- js/motion.js: scroll reveals, photo parallax, export-steps line; off with prefers-reduced-motion.
