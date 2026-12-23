@@ -183,3 +183,30 @@ html.vx-open { overflow: hidden; }
 .vx__note { font-size: 13px; color: var(--vx-muted); margin-top: 8px; }
 .vx__cta { align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px;
   background: var(--vx-accent); color: var(--vx-on-accent); text-decoration: none; font-weight: 700; }
+
+/* ---------- Scroll film, video version (js/film.js) ----------
+   Dark like the hero so the page does not jump from espresso to ivory and back. */
+.x-film__frame { background: var(--gh-bg) !important; }
+.x-film__frame::after { background: linear-gradient(to bottom, var(--gh-bg) 0%, transparent 14%, transparent 62%, rgb(20 11 6 / 0.92) 100%) !important; }
+.x-js .x-film__nojs { display: none; }
+.x-film__stage { position: absolute; inset: 0; overflow: hidden; background: var(--gh-bg); }
+.x-film__layer { position: absolute; inset: 0; visibility: hidden; transform-origin: 50% 50%; will-change: clip-path, transform; background: var(--gh-surface); }
+.x-film__frame .x-film__layer img, .x-film__frame .x-film__layer video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: none; will-change: auto; visibility: visible; }
+.x-film__layer video { opacity: 0; transition: opacity 0.35s ease; }
+.x-film__layer.is-playing video { opacity: 1; }
+.x-film__edge { position: absolute; inset-inline: 0; height: 2px; z-index: 3; pointer-events: none; opacity: 0; transform: translateY(-1px);
+  background: linear-gradient(to right, transparent, var(--gh-gold-hi) 20%, var(--gh-gold-hi) 80%, transparent);
+  box-shadow: 0 -10px 28px rgb(0 0 0 / 0.55); }
+.x-film__cap { background: rgb(28 16 9 / 0.78) !important; border-color: var(--gh-line) !important; color: var(--gh-ivory); }
+.x-film__cap h2 { color: var(--gh-gold-hi) !important; }
+.x-film__cap .x-eyebrow { color: var(--gh-muted); }
+.x-film__bar { background: var(--gh-line) !important; }
+.x-film__bar span { background: var(--gh-gold) !important; }
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .x-film__frame { background: radial-gradient(ellipse 60% 70% at 50% 45%, #2a170c, var(--gh-bg)) !important; }
+  .x-film__screen { border-color: var(--gh-line) !important; background: var(--gh-surface) !important; box-shadow: 0 24px 60px rgb(0 0 0 / 0.5) !important; }
+}
+.x-film__stage { isolation: isolate; z-index: 0; }
+.x-film__cap { z-index: 5 !important; }
+.x-film__cap .x-film__cta { background: linear-gradient(180deg, #f3d38e, #d6a348) !important; color: #2a160a !important; border: 0 !important; }
