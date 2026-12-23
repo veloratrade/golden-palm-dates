@@ -3,19 +3,24 @@
 Work stopped at Ravi's request before any mockup page was written. This commit only holds this status file and
 Ravi's reference board. The main site (`site/index.html` and everything it uses) was not touched. PR #1 was not merged.
 
-## State
+## State (updated 2026-12-23, after build)
 
 | Item | State |
 |---|---|
-| A Editorial | Not started (design planned, see spec) |
-| B Maison / Boutique | Not started (design planned) |
-| C Earth & Craft | Not started (design planned) |
-| D Night Orchard | Not started |
-| 3D variety explorer | Not started (three.js r160 found, see below) |
-| site/mockups/index.html | Not started |
-| Screenshots and boards | Not started |
+| A Editorial | Built: `site/mockups/a/` |
+| B Maison / Boutique | Built: `site/mockups/b/` (arched frames on desktop hero and variety cards) |
+| C Earth & Craft | Built: `site/mockups/c/` |
+| D Night Orchard | Built: `site/mockups/d/` (deep palm green #143024 and espresso #3a1d0e / #2e170b, no black) |
+| 3D variety explorer | Built: one shared component `site/mockups/shared/explorer.js`, used by all four. Five varieties (مضافتی، ربی، پیارم، زاهدی، کبکاب), drag/touch rotate with inertia, slow auto-turn, 0.7 s morph between shapes, three.js r160 self-hosted in `site/mockups/vendor/`, imported only when the dialog first opens, photo fallback without WebGL |
+| site/mockups/index.html | Built, links all four with thumbnails |
+| Screenshots and boards | `docs/mockups-boards/board-{a,b,c,d}.jpg` (desktop 1440x900 first screen, Pixel 7 first screen, varieties, explorer desktop and mobile) |
 
-No files exist under `site/mockups/` yet.
+Shared files: `site/mockups/shared/base.css` (font, film box, explorer dialog), `shared/hero.js` (film picker, same rules as
+the main site), `site/mockups/media/` (stills from the scroll film, bowl crops, thumbnails). The page markup of all four comes
+from one content set, so copy is identical across directions; only layout and styling differ.
+
+Not done yet: real-device test (iPhone Safari, Android), MP4 playback check (sandbox Chromium has no H.264, so screenshots
+show the poster), English version of the mockups, the other five varieties in the explorer.
 
 ## Files in this commit
 - `docs/MOCKUPS-STATUS.md`: this file.
