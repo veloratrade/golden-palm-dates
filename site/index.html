@@ -2908,7 +2908,7 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
                 tween = null;
                 goal.th -= dx * 0.0075;
                 if (drag.type === "mouse") goal.ph = Math.min(PH_MAX, Math.max(PH_MIN, goal.ph - dy * 0.005));
-                canvas.classList.add("is-drag"); touched(); dirty = true;
+                canvas.classList.add("is-drag"); setHover(-1); touched(); dirty = true;
               }
               return;
             }
